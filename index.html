@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Painel da Cebola</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:light;--page:#f9f9f9;--surf:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--bd:rgba(11,11,11,.1);--s1:#257de0;--s2:#f47230;--soft:#b6d5f8}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surf:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--bd:rgba(255,255,255,.1);--s1:#338ced;--s2:#e76624;--soft:#1b4475}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 16px 48px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px}h2{font-size:17px;margin:0 0 2px}
+h3{font-size:15px;margin:22px 0 6px}p{margin:0}.sub{color:var(--ink2);font-size:14px;max-width:75ch}
+.bar{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:20px 0 14px;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;border:0;background:var(--surf);color:var(--ink);padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surf)}
+.seg button:focus-visible{outline:2px solid var(--s1);outline-offset:-3px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:12px;padding:16px;min-width:0}
+.tile b{display:block;font-size:27px;font-weight:600;line-height:1.3}.tile span,.tile small{display:block;font-size:13px;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}
+.leg{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:8px}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.leg i.q{height:11px;width:11px}
+.plot{position:relative;margin-top:8px}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}svg text.v{fill:var(--ink);font-weight:600}
+svg:focus-visible{outline:2px solid var(--s1);outline-offset:3px;border-radius:4px}
+#tip{position:fixed;pointer-events:none;background:var(--surf);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;z-index:9;max-width:260px}
+#tip div{color:var(--ink2)}#tip div b{color:var(--ink)}#tip i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%}
+th,td{padding:5px 8px;text-align:right;white-space:nowrap}th{color:var(--ink2);font-weight:500}
+details{margin-top:10px;font-size:13px}summary{cursor:pointer;color:var(--ink2)}details .scroll{max-height:260px;overflow:auto;margin-top:6px}details td{border-top:1px solid var(--grid)}
+.heat td{text-align:center;border:2px solid var(--surf);border-radius:6px;padding:8px 4px;min-width:44px}.heat th{text-align:center}
+.aviso{border-left:4px solid var(--s2);padding:8px 12px;margin-top:12px;background:var(--page)}input{font:inherit;width:76px;padding:6px 8px;border:1px solid var(--axis);border-radius:8px;background:var(--surf);color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;align-items:end}.form label{font-size:13px;color:var(--ink2)}.form input,.form select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:8px;border:1px solid var(--axis);border-radius:8px;background:var(--surf);color:var(--ink)}.form .lg{grid-column:1/-1}
+.bt{font:inherit;font-size:14px;padding:8px 14px;border:1px solid var(--axis);border-radius:8px;background:var(--surf);color:var(--ink);cursor:pointer}.bt.pri{background:var(--ink);color:var(--surf)}.bt.peq{padding:4px 8px;font-size:13px}.bt:disabled{opacity:.5;cursor:default}.bt:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+@media(max-width:760px){.form{grid-template-columns:1fr}}
+.pist th,.pist td{text-align:left;white-space:normal;vertical-align:top}ul{margin:6px 0 0;padding-left:20px}li{margin:4px 0}.note{color:var(--ink2);font-size:13px;margin-top:8px}
+@media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.tile b{font-size:22px}}
+.menu{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.menu a{padding:8px 14px;border:1px solid var(--axis);border-radius:8px;background:var(--surf);color:var(--ink);text-decoration:none;font-size:14px}.menu a[aria-current]{background:var(--ink);color:var(--surf)}.menu a:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+
+.perg{border:1px solid var(--axis);border-radius:12px;padding:20px;max-width:min(420px,90vw);background:var(--surf);color:var(--ink)}.perg::backdrop{background:rgba(0,0,0,.5)}.perg p{margin-bottom:16px}
+
+:root[data-theme=light]{color-scheme:light;--page:#f9f9f9;--surf:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--bd:rgba(11,11,11,.1);--s1:#257de0;--s2:#f47230;--soft:#b6d5f8}:root[data-theme=dark]{color-scheme:dark;--page:#0b0b0b;--surf:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--bd:rgba(255,255,255,.1);--s1:#338ced;--s2:#e76624;--soft:#1b4475}
+.menu a{padding:11px 14px}.bt,.seg button{min-height:44px}#perda,#tdol,#tusd{font-size:16px}[hidden]{display:none!important}
+</style></head>
+<body><main>
+<nav class="menu" aria-label="Páginas"><a href="#vender">Vender</a><a href="#precos">Preços por dia</a><a href="#historico">Histórico</a><a href="#diario">Diário de safra</a></nav>
+<section class="vista" data-v="vender" hidden>
+<h1>Painel da Cebola – Santa Catarina</h1>
+<p class="sub" id="upd"></p>
+<p class="sub" id="base" style="margin-bottom:14px"></p>
+<section class="tiles" id="tiles"></section>
+<section class="grid">
+<div class="card wide" id="guardar" hidden><h2>Vender na colheita ou guardar?</h2><p class="sub" id="g0"></p>
+<p id="gal" class="aviso" hidden></p>
+<div id="cg"></div>
+<p style="margin-top:14px"><label>Sua perda no armazém até março (peso e descarte): <input id="perda" type="number" min="0" max="90" step="1" value="20" inputmode="numeric"> %</label></p>
+<p id="g1" style="margin-top:6px"></p>
+<div class="scroll" id="gp" style="margin-top:14px"></div>
+<div class="scroll" id="gt" style="margin-top:14px"></div><p class="note" id="g2"></p>
+<h3>Vender, guardar ou seguir a previsão?</h3><div class="scroll" id="gr"></div><p class="note" id="g3"></p></div>
+<div class="card wide" id="oferta" hidden><h2>Vai faltar ou sobrar cebola?</h2><p class="sub" id="o0"></p>
+<p class="aviso" id="o1"></p><div id="co"></div>
+<div class="scroll" id="ot" style="margin-top:14px"></div><p class="note" id="o2"></p>
+<h3>E se a colheita for maior ou menor que o estimado?</h3><div class="scroll" id="oc"></div><p class="note" id="o3"></p>
+<h3>Produção por estado</h3><div class="scroll" id="oe"></div><p class="note" id="o4"></p></div>
+<div class="card wide" id="teto" hidden><h2>Dólar e importação: até onde o preço pode subir?</h2><p class="sub" id="t0"></p>
+<div id="ct"></div><p class="note" id="t1"></p>
+<h3>Teto em março, no preço ao produtor</h3>
+<p><label>Dólar: R$ <input id="tdol" type="number" min="1" max="20" step="0.05" inputmode="decimal"></label> &nbsp; <label>Cebola argentina posta no Brasil: US$ <input id="tusd" type="number" min="0.05" max="3" step="0.01" inputmode="decimal"> por kg</label></p>
+<p id="t2" style="margin-top:6px"></p><div class="scroll" id="tt" style="margin-top:10px"></div><p class="note" id="t3"></p>
+<h3>Quando a importação começa a entrar</h3><div class="scroll" id="tg"></div><p class="note" id="t4"></p></div>
+<div class="card wide" id="prev" hidden><h2>Previsão do preço no atacado para os próximos 3 meses</h2><p class="sub" id="pv0"></p><div id="c0"></div><div class="scroll" id="pvt" style="margin-top:14px"></div><p class="note" id="pv1"></p><p class="note" id="pv2"></p></div>
+<div class="card wide"><h2>O que testamos para prever o preço</h2><p class="sub">Estudo de dezembro de 2026, com as safras desde 1998. Cada pista só conta se melhorar a previsão de safras que ela ainda não conhecia.</p>
+<div class="scroll"><table class="pist" style="margin-top:10px"><tr><th>Pista</th><th>Ajudou a prever?</th><th style="text-align:left">O que vimos</th></tr>
+<tr><th>Preço no início da safra</th><td>Sim, muito</td><td class="txt">Quanto mais caro o começo, menor a alta até março</td></tr>
+<tr><th>Temperatura de setembro a novembro</th><td>Sim</td><td class="txt">Depois de primavera quente, o preço subiu mais. É a novidade deste estudo</td></tr>
+<tr><th>Produção de SC</th><td>Pouco</td><td class="txt">Safra curta tem março mais caro, mas o número certo só sai meses depois</td></tr>
+<tr><th>El Niño</th><td>Pouco</td><td class="txt">Ganho pequeno, que pode ser coincidência</td></tr>
+<tr><th>Dólar</th><td>Não sozinho</td><td class="txt">Muda a altura do teto da importação</td></tr>
+<tr><th>Volume importado na primavera</th><td>Não</td><td class="txt">Costuma crescer depois que o preço já subiu</td></tr>
+<tr><th>Chuva de setembro a dezembro</th><td>Não</td><td class="txt">Nem por mês, nem somada</td></tr>
+<tr><th>Produção dos outros estados</th><td>Não</td><td class="txt">Nem o Cerrado, nem o total fora de SC</td></tr>
+<tr><th>Preço da safra passada</th><td>Não</td><td class="txt">Preço ruim num ano não garantiu preço bom no seguinte</td></tr></table></div></div>
+<div class="card wide"><h2>Cuidados ao ler</h2><ul class="sub">
+<li>Nas previsões, use a faixa, não o número do meio, e não decida só por elas.</li>
+<li>Os preços mensais do atacado começam em nov/2021. São poucas safras para tirar regras firmes.</li>
+<li>O preço ao produtor é uma média do estado, com pagamento em 35 dias. O seu pode ser diferente conforme a qualidade, a classe e o comprador.</li>
+<li>Duas coisas andarem juntas não prova que uma cause a outra.</li></ul>
+<p class="note">Fontes: Epagri/Cepa (preço ao produtor), Conab/Prohort (atacado), IBGE – PAM e IPCA, Epagri/Cepa e Deral (estimativas de safra), Comex Stat/MDIC (importação), Banco Central (dólar), Open-Meteo (clima), NOAA (El Niño).</p></div>
+</section><div id="tip" role="status"></div></section>
+<section class="vista" data-v="precos" hidden>
+<h1>Preços por dia, semana e mês</h1>
+<p class="sub">Preço pago ao produtor nas regiões de SC, em R$ por saco de 20 kg, no valor da época. Fonte: Epagri/Cepa, desde fevereiro de 2020.</p>
+<p class="sub" id="upd"></p><span id="base" hidden></span>
+<div class="bar"><span>Ver por:</span><span class="seg" role="group" aria-label="Ver por">
+<button data-ver="dia" aria-pressed="false">Dia</button><button data-ver="semana" aria-pressed="true">Semana</button><button data-ver="mes" aria-pressed="false">Mês</button></span></div>
+<div class="form" style="margin:0 0 14px"><label>Região<select id="freg"></select></label><label>Classe<select id="fcla"></select></label><label>Período<select id="fsaf"></select></label></div>
+<section class="grid">
+<div class="card wide"><h2 id="ph">Preço ao produtor</h2><p id="pres" style="margin-top:4px"></p><div id="cp"></div><p class="note">Área clara: do menor ao maior preço informado. Em junho a outubro quase não há preço publicado, porque a safra já acabou.</p></div>
+<div class="card wide"><h2>O que esperar daqui para a frente</h2><p class="sub" id="pp"></p><div class="scroll" id="pt" style="margin-top:10px"></div><p class="note" id="pn"></p></div>
+</section><div id="tip" role="status"></div></section>
+<section class="vista" data-v="historico" hidden>
+<h1>Histórico da cebola</h1>
+<p class="sub" id="upd"></p>
+<div class="bar"><span>Preços:</span><span class="seg" role="group" aria-label="Tipo de preço">
+<button data-m="real" aria-pressed="true">Corrigidos pela inflação</button><button data-m="nom" aria-pressed="false">Valor da época</button></span><span class="sub" id="base"></span></div>
+<section class="grid">
+<div class="card wide"><h2>Preço no atacado, mês a mês</h2><p class="sub">R$/kg nas Ceasas, cebola nacional (sem roxa e importada). Não é o preço na roça: inclui frete, classificação e margem do atacadista.</p><div id="c1"></div></div>
+<div class="card wide"><h2>O mesmo mês pode ser bom num ano e ruim no outro</h2><p class="sub">Preço médio das 8 Ceasas, R$/kg. Quanto mais forte a cor, maior o preço.</p><div id="c2"></div></div>
+<div class="card wide"><h2>Preço médio recebido pelo produtor em SC, por safra</h2><p class="sub">R$/kg, calculado com dados do IBGE: valor da produção dividido pela quantidade colhida.</p><div id="c3"></div></div>
+<div class="card wide" id="hp" hidden><h2>Preço ao produtor em SC, mês a mês em cada safra</h2><p class="sub">R$/kg, cebola classes 3 a 5, Epagri/Cepa. Quanto mais forte a cor, maior o preço. Espaço vazio: mês sem preço publicado.</p><div id="chp"></div></div>
+<div class="card wide"><h2>Chuva em setembro–novembro e produtividade em SC</h2><p class="sub">Chuva estimada para Ituporanga, em mm. Em destaque, os anos com chuva pelo menos 40% acima da média de 1991–2020.</p><div id="c4"></div><p class="sub" style="margin-top:18px">Produtividade em SC, toneladas por hectare</p><div id="c5"></div><p class="note" id="n5"></p></div>
+<div class="card"><h2>Área plantada em SC</h2><p class="sub">Mil hectares</p><div id="c6"></div><p class="note" id="n6"></p></div>
+<div class="card"><h2>Quando a cebola de SC domina o mercado</h2><p class="sub">Parte da cebola vendida nas 8 Ceasas que veio de SC, média por mês (%)</p><div id="c7"></div></div>
+<div class="card wide"><h2>Cebola importada pelo Brasil</h2><p class="sub">Mil toneladas por mês</p><div id="c8"></div></div>
+<div class="card wide"><h2>Cuidados ao ler</h2><ul class="sub">
+<li>Os preços mensais do atacado começam em nov/2021. São poucas safras para tirar regras firmes.</li>
+<li>A chuva é uma estimativa por modelo para um ponto em Ituporanga, e pode diferir do seu pluviômetro.</li>
+<li>Duas coisas andarem juntas não prova que uma cause a outra.</li></ul>
+<p class="note">Fontes: Epagri/Cepa (preço ao produtor), Conab/Prohort (atacado), IBGE – PAM e IPCA, Epagri/Cepa e Deral (estimativas de safra), Comex Stat/MDIC (importação), Banco Central (dólar), Open-Meteo (clima), NOAA (El Niño).</p></div>
+</section><div id="tip" role="status"></div></section>
+<section class="vista" data-v="diario" hidden>
+<h1>Diário de safra</h1>
+<p class="sub" style="margin-bottom:14px">Uma anotação por mês. Preencha só o que souber: uma estimativa a olho já serve.</p>
+<div class="card" id="diario"><form id="dform" class="form" novalidate>
+<label>Mês<input id="d_mes" type="month"></label>
+<label>Quanto da cebola da região ainda está guardada (%)<input id="d_guardada_pct" inputmode="decimal" autocomplete="off"></label>
+<label>Qualidade da cebola guardada<select id="d_qualidade"><option value="">Não sei</option><option value="boa">Boa</option><option value="regular">Regular</option><option value="ruim">Ruim</option></select></label>
+<label>Sua perda até agora (%)<input id="d_perda_pct" inputmode="decimal" autocomplete="off"></label>
+<label>Preço que ofereceram (R$ por saco de 20 kg)<input id="d_preco_saco" inputmode="decimal" autocomplete="off"></label>
+<label>Cebola argentina (R$ por saco de 20 kg)<input id="d_argentina_saco" inputmode="decimal" autocomplete="off"></label>
+<label class="lg">Observação<input id="d_obs" maxlength="200" autocomplete="off" placeholder="Ex.: muita chuva na cura"></label>
+<div class="lg"><button class="bt pri">Guardar anotação</button></div></form>
+<p id="dmsg" role="status" style="margin-top:8px;min-height:1.5em"></p>
+<div class="scroll" id="dlista"></div><p class="note" id="dseg"></p>
+<div style="margin-top:8px"><button type="button" class="bt" id="dcopia">Baixar cópia</button> <button type="button" class="bt" id="drest">Restaurar cópia</button><input type="file" id="darq" accept=".csv,text/csv" hidden></div></div>
+</section>
+</main>
+<script src="dados/dados.js"></script>
+<script src="dados/previsao.js"></script>
+<script src="dados/produtor.js"></script>
+<script src="dados/oferta.js"></script>
+<script src="dados/teto.js"></script>
+<script src="dados/precos_dia.js"></script>
+<script>
+// Diário de safra: anotações do produtor, com cópia em CSV. Na pasta do computador ficam neste navegador (localStorage);
+// na página privada do Claude (publicar.mjs define window.DIARIO_NUVEM) ficam na conta do dono.
+(() => {
+  const CHAVE = 'diario-cebola', $ = s => document.querySelector(s), MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const CAMPOS = ['mes', 'guardada_pct', 'qualidade', 'perda_pct', 'preco_saco', 'argentina_saco', 'obs'], NUM = { guardada_pct: 100, perda_pct: 100, preco_saco: 2000, argentina_saco: 2000 }, QUAL = ['boa', 'regular', 'ruim'];
+  const f = (v, d = 0) => v == null ? '–' : v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }), pc = v => v === null ? '–' : f(v, v % 1 ? 1 : 0) + '%', mn = k => MES[+k.slice(5) - 1] + '/' + k.slice(2, 4);
+  const num = s => { s = String(s ?? '').trim(); if (!s) return null; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? +s : NaN; };
+  const aviso = (t, erro) => { const a = $('#dmsg'); a.textContent = t; a.style.color = erro ? 'var(--s2)' : ''; };
+  let guarda = true, est = { notas: [], copiado: true }, nuvem = null, estadoNuvem = 'abrindo'; const NUVEM = !!window.DIARIO_NUVEM;
+  /** Pergunta na própria página (confirm não funciona na página privada). */
+  const perguntar = t => new Promise(ok => { const d = document.createElement('dialog'), p = document.createElement('p'); p.textContent = t; d.append(p); d.className = 'perg'; const fim = v => { d.remove(); ok(v); };
+    for (const [x, v] of [['Sim', true], ['Não', false]]) { const b = document.createElement('button'); b.type = 'button'; b.className = v ? 'bt pri' : 'bt'; b.textContent = x; b.onclick = () => fim(v); d.append(b, ' '); }
+    d.oncancel = d.onclose = () => fim(false); document.body.append(d); d.showModal(); });
+
+  /** Confere uma anotação; devolve o texto do problema ou null. */
+  function problema(n) {
+    if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(n.mes)) return 'Escolha o mês.';
+    for (const k in NUM) if (n[k] !== null && !(n[k] >= 0 && n[k] <= NUM[k])) return (k.endsWith('pct') ? 'As porcentagens vão de 0 a 100.' : 'Confira o preço do saco de 20 kg.');
+    if (n.qualidade && !QUAL.includes(n.qualidade)) return 'Qualidade desconhecida: ' + n.qualidade;
+    return CAMPOS.slice(1).some(k => n[k] !== null && n[k] !== '') ? null : 'Preencha pelo menos um campo além do mês.';
+  }
+  if (!NUVEM) try { const s = JSON.parse(localStorage.getItem(CHAVE) ?? 'null'); if (Array.isArray(s?.notas)) est = { notas: s.notas.filter(n => n && !problema(n)), copiado: !!s.copiado }; } catch { guarda = false; }
+  // Anotações feitas quando o diário ficava no painel: entram uma única vez, e só se aqui ainda não houver nada.
+  const antigas = !NUVEM && location.hash.startsWith('#antigas=') ? location.hash.slice(9) : null; if (antigas) history.replaceState(null, '', location.pathname);
+  try { if (antigas && !localStorage.getItem(CHAVE)) { const s = JSON.parse(decodeURIComponent(antigas)); est = { notas: s.notas.filter(n => n && !problema(n)), copiado: false }; localStorage.setItem(CHAVE, JSON.stringify(est)); } } catch { /* link estragado: segue com o diário vazio */ }
+  const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); guarda = true; } catch { guarda = false; } mostrar(); return guarda; };
+  /** Troca a lista por `notas`; `muda` são as anotações novas e `apaga` o mês retirado. Se não der para guardar, volta a como estava. */
+  async function trocar(notas, muda, apaga) {
+    if (!NUVEM) { est.notas = notas; return salvar(); }
+    if (estadoNuvem !== 'ok') return false;
+    try { for (const n of muda) await nuvem.gravar(n); if (apaga) await nuvem.apagar(apaga); est.notas = notas; mostrar(); return true; } catch { return false; }
+  }
+  if (NUVEM) window.DIARIO_NUVEM.then(n => { if (!n) throw 0; nuvem = n; n.ouvir(l => { estadoNuvem = 'ok'; est.notas = l.filter(x => !problema(x)); mostrar(); }, () => { estadoNuvem = 'falhou'; mostrar(); }); }).catch(() => { estadoNuvem = 'falhou'; mostrar(); });
+
+  function mostrar() {
+    est.notas.sort((a, b) => b.mes.localeCompare(a.mes));
+    const G = window.PRODUTOR, media = Object.fromEntries((G?.meses ?? []).map(m => [m.mes, m.nominal])), box = $('#dlista'); box.replaceChildren();
+    $('#dcopia').disabled = !est.notas.length; if (NUVEM) { $('#dcopia').hidden = !nuvem?.baixar; $('#drest').disabled = $('#dform .pri').disabled = estadoNuvem !== 'ok'; }
+    $('#dseg').textContent = NUVEM ? { ok: 'As anotações ficam guardadas na sua conta do Claude e aparecem em qualquer aparelho onde você abrir esta página.', abrindo: 'Abrindo as suas anotações…', falhou: 'Não consegui abrir as suas anotações. Confira a internet e se você entrou na sua conta do Claude, e recarregue a página.' }[estadoNuvem] : !guarda ? 'Este navegador não está deixando guardar anotações. Baixe a cópia antes de fechar a página.' : !est.notas.length ? 'As anotações ficam só neste navegador, neste aparelho. Ninguém mais vê.' : est.copiado ? 'Cópia em dia.' : 'Há anotações ainda sem cópia. Se você limpar o navegador, elas se perdem: baixe a cópia.';
+    if (!est.notas.length) return;
+    const t = document.createElement('table'), lin = (c, q) => { const r = document.createElement('tr'); c.forEach((v, i) => { const e = document.createElement(i && q !== 'th' ? 'td' : 'th'); v instanceof Node ? e.append(v) : e.textContent = v; r.append(e); }); t.append(r); };
+    lin(['Mês', '', 'Guardada na região', 'Qualidade', 'Sua perda', 'Oferta por saco', 'Oferta por kg', 'Média de SC por kg', 'Argentina por saco', 'Observação'], 'th');
+    for (const n of est.notas) {
+      const b = document.createElement('span'); for (const [txt, fn] of [['Corrigir', () => preencher(n)], ['Apagar', async () => { if (await perguntar('Apagar a anotação de ' + mn(n.mes) + '?')) { est.copiado = false; const ok = await trocar(est.notas.filter(x => x.mes !== n.mes), [], n.mes); aviso(ok ? 'Anotação apagada.' : 'Não foi possível guardar a mudança.', !ok); } }]]) { const e = document.createElement('button'); e.type = 'button'; e.className = 'bt peq'; e.textContent = txt; e.setAttribute('aria-label', txt + ' ' + mn(n.mes)); e.onclick = fn; b.append(e, ' '); }
+      lin([mn(n.mes), b, pc(n.guardada_pct), n.qualidade || '–', pc(n.perda_pct), n.preco_saco === null ? '–' : 'R$ ' + f(n.preco_saco, 2), n.preco_saco === null ? '–' : 'R$ ' + f(n.preco_saco / 20, 2), media[n.mes] ? 'R$ ' + f(media[n.mes], 2) : '–', n.argentina_saco === null ? '–' : 'R$ ' + f(n.argentina_saco, 2), n.obs || '–']);
+    }
+    box.append(t);
+  }
+  function preencher(n) { for (const k of CAMPOS) $('#d_' + k).value = typeof n[k] === 'number' ? String(n[k]).replace('.', ',') : n[k] ?? ''; $('#d_mes').focus(); aviso('Corrija e toque em Guardar anotação.'); }
+  const limpar = () => { $('#dform').reset(); const h = new Date(); $('#d_mes').value = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0'); };
+
+  $('#dform').onsubmit = async e => {
+    e.preventDefault(); const n = {}; for (const k of CAMPOS) { const v = $('#d_' + k).value; n[k] = k in NUM ? num(v) : v.trim(); }
+    const p = problema(n); if (p) return aviso(p, true);
+    const ja = est.notas.find(x => x.mes === n.mes); if (ja && !await perguntar('Já existe anotação de ' + mn(n.mes) + '. Trocar pela nova?')) return;
+    est.copiado = false;
+    if (await trocar([...est.notas.filter(x => x.mes !== n.mes), n], [n])) { limpar(); aviso('Anotação de ' + mn(n.mes) + ' guardada.'); } else if (NUVEM) aviso('Não consegui guardar. O que você escreveu continua nos campos: confira a internet e tente de novo.', true); else aviso('O navegador não guardou a anotação. Ela está na lista só até fechar a página: baixe a cópia.', true);
+  };
+
+  // CSV com ponto e vírgula e vírgula decimal, para abrir direto no Excel em português
+  const csv = () => '\ufeff' + [CAMPOS, ...[...est.notas].reverse().map(n => CAMPOS.map(k => typeof n[k] === 'number' ? String(n[k]).replace('.', ',') : n[k] ?? ''))].map(l => l.map(v => /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v).join(';')).join('\r\n') + '\r\n';
+  function lerCsv(t) {
+    const L = [[]]; let c = '', asp = false; t = t.replace(/^\ufeff/, '');
+    for (let i = 0; i < t.length; i++) { const x = t[i]; if (asp) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else asp = false; } else c += x; } else if (x === '"') asp = true; else if (x === ';') { L.at(-1).push(c); c = ''; } else if (x === '\n') { L.at(-1).push(c); c = ''; L.push([]); } else if (x !== '\r') c += x; }
+    L.at(-1).push(c); const [cab, ...r] = L.filter(l => l.some(v => v.trim())); if (!cab || CAMPOS.some(k => !cab.includes(k))) throw new Error('Este arquivo não é uma cópia do diário.');
+    return r.map((l, i) => { const n = {}; for (const k of CAMPOS) { const v = l[cab.indexOf(k)] ?? ''; n[k] = k in NUM ? num(v) : v.trim(); } const p = problema(n); if (p) throw new Error('Linha ' + (i + 2) + ' da cópia: ' + p); return n; });
+  }
+  $('#dcopia').onclick = async () => { if (NUVEM) { try { await nuvem.baixar('diario-cebola.csv', csv()); aviso('Cópia baixada.'); } catch { aviso('A cópia não foi baixada.', true); } return; } const a = document.createElement('a'), h = new Date(), u = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' })); a.href = u; a.download = 'diario-cebola-' + h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); est.copiado = true; salvar(); aviso('Cópia baixada para a pasta de downloads. Guarde também em outro lugar.'); };
+  $('#drest').onclick = () => $('#darq').click();
+  $('#darq').onchange = async e => {
+    const a = e.target.files[0]; e.target.value = ''; if (!a) return;
+    try { const novas = lerCsv(await a.text()), m = new Map(est.notas.map(n => [n.mes, n])), dif = novas.filter(n => m.has(n.mes) && CAMPOS.some(k => m.get(n.mes)[k] !== n[k]));
+      if (dif.length && !await perguntar('Estes meses já têm anotação diferente aqui: ' + dif.map(n => mn(n.mes)).join(', ') + '. Trocar pelas da cópia?')) return aviso('Nada foi mudado.');
+      novas.forEach(n => m.set(n.mes, n)); est.copiado = m.size === novas.length; const ok = await trocar([...m.values()], novas); aviso(ok ? novas.length + (novas.length === 1 ? ' mês restaurado.' : ' meses restaurados.') : 'Não consegui guardar todas as anotações.', !ok);
+    } catch (x) { aviso(x.message, true); }
+  };
+  limpar(); mostrar();
+})();
+
+</script>
+<script>
+{const LIGA={vender(V){
+// Funções usadas pelo painel e pelo histórico: formatos, inflação, gráficos e tabelas.
+if(!window.DADOS){document.querySelector('main').append('Não achei dados/dados.js. Rode "node atualizar.mjs" nesta pasta.');throw new Error('dados/dados.js não encontrado')}
+const D=window.DADOS,$=s=>V.querySelector(s),MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const f=(v,d=2)=>v==null?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mn=k=>MES[+k.slice(5)-1]+'/'+k.slice(2,4);
+const el=(t,a={},x)=>{const e=document.createElement(t);for(const k in a)k=='class'?e.className=a[k]:e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const S=(t,a={},x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const by=(a,k)=>Object.fromEntries(a.map(x=>[x.mes,x[k]]));
+let modo='real';const RAMPA=['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
+const IP=by(D.ipca,'indice'),IPu=D.ipca.at(-1),CH=by(D.clima,'chuva_mm'),IMP=by(D.importacao,'total_t'),ONI=by(D.oni,'oni'),PR=Object.fromEntries(D.precos.map(p=>[p.mes,p]));
+// Mês sem IPCA publicado ainda: usa o último índice (sem correção).
+const cor=(v,m)=>v==null?null:modo=='nom'?v:v*IPu.indice/(IP[m]??IPu.indice);
+const primavera=a=>{const v=['09','10','11'].map(m=>CH[a+'-'+m]);return v.some(x=>x==null)?null:v[0]+v[1]+v[2]};
+const anosCh=[...new Set(D.clima.map(c=>+c.mes.slice(0,4)))].map(a=>({ano:a,mm:primavera(a)})).filter(x=>x.mm!=null);
+const ref=anosCh.filter(x=>x.ano<=2020),media=ref.reduce((s,x)=>s+x.mm,0)/ref.length,umido=a=>{const x=anosCh.find(c=>c.ano==a);return !!x&&x.mm>=media*1.4};
+const corr=a=>{const n=a.length,m=i=>a.reduce((s,x)=>s+x[i],0)/n,p=m(0),q=m(1);let u=0,v=0,w=0;for(const[x,y]of a){u+=(x-p)*(y-q);v+=(x-p)**2;w+=(y-q)**2}return u/Math.sqrt(v*w)};
+
+const tip=$('#tip');
+function showTip(x,y,tit,rows){tip.replaceChildren(el('div',{},tit));for(const r of rows){const d=el('div');if(r.c){const i=el('i');i.style.background=r.c;d.append(i)}d.append(el('b',{},r.v),' '+(r.n||''));tip.append(d)}
+ tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(innerWidth-w-8,x+14))+'px';tip.style.top=Math.max(4,y-h-10)+'px'}
+const hide=()=>tip.style.display='none';addEventListener('scroll',hide,{passive:true});
+function passo(max){const b=10**Math.floor(Math.log10(max/4));return [1,2,2.5,5,10].map(k=>k*b).find(s=>max/s<=5)}
+
+// rows:[{k,rot,tick}], series:[{n,c,v:[...]}], tipo 'line'|'bar'
+function chart(id,{rows,series,tipo,dec=2,un='',h=230,hi,refl,fim,labs,faixa}){
+ const box=$(id);box.replaceChildren();const P=el('div',{class:'plot'});box.append(P);const W=Math.max(280,P.clientWidth),L=36,R=fim?58:10,T=refl?20:16,B=24;
+ const max=Math.max(...series.flatMap(s=>s.v.filter(x=>x!=null)),refl?.v??0,...(faixa?.hi??[]).filter(x=>x!=null)),st=passo(max),top=Math.ceil(max*1.02/st)*st,bw=(W-L-R)/rows.length;
+ const x=i=>L+bw*(i+.5),y=v=>T+(h-T-B)*(1-v/top);
+ const g=S('svg',{viewBox:`0 0 ${W} ${h}`,height:h,tabindex:0,role:'img','aria-label':box.parentNode.querySelector('h2').textContent+'. Use as setas para percorrer; a tabela abaixo traz os valores.'});P.append(g);
+ for(let v=0;v<=top+1e-9;v+=st){g.append(S('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v?'var(--grid)':'var(--axis)'}),S('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},f(v,st%1?1:0)))}
+ let ult=-99;rows.forEach((r,i)=>{if(r.tick&&x(i)-ult>String(r.tick).length*7+6){g.append(S('text',{x:x(i),y:h-6,'text-anchor':'middle'},r.tick));ult=x(i)}});
+ const marks=[];
+ if(faixa){const T=[[]];rows.forEach((_,i)=>faixa.lo[i]!=null?T.at(-1).push(i):T.at(-1).length&&T.push([]));for(const q of T)if(q.length)g.append(S('path',{d:'M'+q.map(i=>x(i)+','+y(faixa.hi[i])).join('L')+'L'+q.reverse().map(i=>x(i)+','+y(faixa.lo[i])).join('L')+'Z',fill:'var(--s2)','fill-opacity':.14}))}
+ for(const s of series){
+  if(tipo=='bar')s.v.forEach((v,i)=>{if(v==null)return;const w=Math.max(1,Math.min(24,bw-2)),a=x(i)-w/2,b=y(v),z=y(0),r=Math.min(4,w/2,z-b);
+   const p=S('path',{d:`M${a},${z}V${b+r}Q${a},${b} ${a+r},${b}H${a+w-r}Q${a+w},${b} ${a+w},${b+r}V${z}Z`,fill:hi?(hi(rows[i])?'var(--s1)':'var(--soft)'):s.c});marks[i]=p;g.append(p);
+   if(labs?.(rows[i],i))g.append(S('text',{x:x(i),y:b-5,'text-anchor':'middle',class:'v'},f(v,dec)))});
+  else{let d='',on=false;s.v.forEach((v,i)=>{if(v==null){on=false;return}d+=(on?'L':'M')+x(i)+','+y(v);on=true});g.append(S('path',{d,fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round',...(s.dash?{'stroke-dasharray':'2 6'}:{})}));
+   let lx=-99;if(hi)s.v.forEach((v,i)=>{if(v!=null&&hi(rows[i])){g.append(S('circle',{cx:x(i),cy:y(v),r:5,fill:s.c,stroke:'var(--surf)','stroke-width':2}));if(x(i)-lx<32)return;lx=x(i);g.append(S('text',{x:x(i),y:y(v)+19,'text-anchor':'middle',class:'v'},rows[i].rot))}});
+   if(fim){const i=s.v.findLastIndex(v=>v!=null);g.append(S('circle',{cx:x(i),cy:y(s.v[i]),r:4.5,fill:s.c,stroke:'var(--surf)','stroke-width':2}),S('text',{x:x(i)+9,y:y(s.v[i])+4,class:'v'},f(s.v[i],dec)))}}}
+ if(refl){g.append(S('line',{x1:L,x2:W-R,y1:y(refl.v),y2:y(refl.v),stroke:'var(--ink2)','stroke-width':1.5,'stroke-dasharray':'6 4'}));g.append(S('text',{x:L,y:12},'- - '+refl.n+': '+f(refl.v,dec)))}
+ const cr=S('line',{y1:T,y2:y(0),stroke:'var(--axis)',visibility:'hidden'});if(tipo=='line')g.append(cr);
+ let at=-1;const go=(i,cx,cy)=>{i=Math.max(0,Math.min(rows.length-1,i));marks[at]?.removeAttribute('opacity');at=i;marks[i]?.setAttribute('opacity',.75);cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('visibility','visible');
+  const b=g.getBoundingClientRect();showTip(cx??b.left+x(i)*b.width/W,cy??b.top+50,rows[i].rot,[...series.map(s=>({v:s.v[i]==null?'sem dado':f(s.v[i],dec)+un,n:series.length>1?s.n:'',c:series.length>1?s.c:null})),...(rows[i].extra||[])])};
+ const out=()=>{hide();cr.setAttribute('visibility','hidden');marks[at]?.removeAttribute('opacity');at=-1};
+ g.addEventListener('pointermove',e=>{const b=g.getBoundingClientRect();go(Math.floor(((e.clientX-b.left)*W/b.width-L)/bw),e.clientX,e.clientY)});g.addEventListener('pointerleave',out);g.addEventListener('blur',out);
+ g.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(at<0?rows.length-1:at+d)}});
+ if(series.length>1){const l=el('div',{class:'leg'});for(const s of series){const q=el('span'),i=el('i');i.style.background=s.c;q.append(i,s.n);l.append(q)}box.append(l)}
+ tabela(box,['',...series.map(s=>s.n),...(faixa?['Faixa']:[])],rows.map((r,i)=>[r.rot,...series.map(s=>f(s.v[i],dec)),...(faixa?[f(faixa.lo[i],dec)+' a '+f(faixa.hi[i],dec)]:[])]).reverse());
+}
+function tabela(box,cab,lin){const d=el('details');d.append(el('summary',{},'Ver números em tabela'));const w=el('div',{class:'scroll'}),t=el('table'),h=el('tr');cab.forEach(c=>h.append(el('th',{},c)));t.append(h);lin.forEach(l=>{const r=el('tr');l.forEach((c,i)=>r.append(el(i?'td':'th',{},c)));t.append(r)});w.append(t);d.append(w);box.append(d)}
+
+const pct=(a,b)=>{const p=(a/b-1)*100;return (p>=0?'+':'−')+f(Math.abs(p),0)+'%'};
+
+/** Liga a página: desenha agora e de novo quando a largura da tela ou o tipo de preço muda. */
+function iniciar(desenhar){
+ $('#upd').textContent='Dados públicos baixados em '+D.atualizado.split('-').reverse().join('/')+'. Passe o mouse ou toque nos gráficos para ver os valores.';
+ const tudo=()=>{$('#base').textContent=modo=='real'?'Preços em reais de '+mn(IPu.mes)+', corrigidos pela inflação (IPCA)':'Sem descontar a inflação';desenhar()};
+ V.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{modo=b.dataset.m;V.querySelectorAll('[data-m]').forEach(q=>q.setAttribute('aria-pressed',q==b));tudo()});
+ let w=innerWidth;addEventListener('resize',()=>{if(!V.hidden&&innerWidth!=w){w=innerWidth;tudo()}});tudo()}
+
+// Painel: o que ajuda a decidir a venda.
+function tile(n,v,s){const d=el('div',{class:'card tile'});d.append(el('span',{},n),el('b',{},v),el('small',{},s));return d}
+const antes=m=>(m.slice(0,4)-1)+m.slice(4);
+function tiles(){const t=$('#tiles');t.replaceChildren();
+ for(const[k,n]of[['preco_ceasas','Atacado, média de 8 Ceasas'],['preco_sao_jose','Atacado, Ceasa São José (SC)']]){const p=D.precos.findLast(x=>x[k]!=null),a=PR[antes(p.mes)]?.[k];t.append(tile(n+' – '+mn(p.mes),'R$ '+f(cor(p[k],p.mes))+'/kg',a?pct(cor(p[k],p.mes),cor(a,antes(p.mes)))+' em relação a '+mn(antes(p.mes)):''))}
+ const G=window.PRODUTOR,gu=G?.meses.at(-1),ga=gu&&G.meses.find(x=>x.mes==antes(gu.mes));if(gu)t.append(tile('Produtor em SC – '+mn(gu.mes),'R$ '+f(cor(gu.nominal,gu.mes))+'/kg',ga?pct(cor(gu.nominal,gu.mes),cor(ga.nominal,ga.mes))+' em relação a '+mn(ga.mes):'Epagri/Cepa'));
+ const s=D.safras.findLast(x=>x.preco_sc!=null);if(!gu)t.append(tile('Produtor em SC, média da safra '+s.ano,'R$ '+f(cor(s.preco_sc,s.ano+'-12'))+'/kg','dado anual mais recente do IBGE'));
+ const c=anosCh.at(-1);t.append(tile('Chuva set–nov/'+c.ano+', Ituporanga',f(c.mm,0)+' mm',pct(c.mm,media)+' em relação à média de '+f(media,0)+' mm'));
+ const o=D.oni.at(-1);t.append(tile('El Niño / La Niña – trimestre de '+mn(o.mes),(o.oni>0?'+':'')+f(o.oni)+' °C',o.oni>=.5?'Acima de +0,5: condição de El Niño'+(o.oni>=2?' muito forte':''):o.oni<=-.5?'Abaixo de −0,5: condição de La Niña':'Neutro'));
+ const u=D.importacao.at(-1).mes,ac=y=>D.importacao.filter(x=>x.mes.slice(0,4)==y&&x.mes.slice(5)<=u.slice(5)).reduce((q,x)=>q+x.total_t,0),y=+u.slice(0,4);t.append(tile('Importação, jan–'+mn(u),f(ac(y)/1000,0)+' mil t',pct(ac(y),ac(y-1))+' em relação ao mesmo período de '+(y-1)))}
+function oferta(){const O=window.OFERTA;if(!O?.alvo||!O.safras.length)return;$('#oferta').hidden=false;
+ const ma=MES[+O.alvo.slice(5)-1],mo=MES[+O.origem.slice(5)-1],nm=s=>s+'/'+String(s+1).slice(2),p=v=>{const q=Math.round(v*100);return (q>0?'+':q<0?'−':'')+Math.abs(q)+'%'},mil=t=>f(t/1000,0),lim=f(O.limite*100,0);
+ const tb=(id,cab,l)=>{const t=el('table');[cab,...l].forEach((a,j)=>{const r=el('tr');a.forEach((c,i)=>r.append(el(i&&j?'td':'th',{},c)));t.append(r)});$(id).replaceChildren(t)};
+ $('#o0').textContent='Cada ponto é uma safra desde 1998: quanto a produção de SC ficou acima ou abaixo da média das 3 safras anteriores, e o preço ao produtor em '+ma+', sem a inflação.';
+ $('#o1').textContent=O.desvio==null?'Ainda não há estimativa da safra '+nm(O.safra)+'. Preencha o arquivo estimativas_safra.csv.':'Safra '+nm(O.safra)+': a produção '+(O.estimado?'estimada ':'')+'de SC está '+f(Math.abs(O.desvio)*100,0)+'% '+(O.desvio<0?'abaixo':'acima')+' da média das 3 anteriores'+(O.desvio<-O.limite?', dentro do grupo de falta.':O.desvio>O.limite?', dentro do grupo de sobra.':', dentro do normal.');
+ const box=$('#co'),A=O.safras;box.replaceChildren();const P=el('div',{class:'plot'});box.append(P);const W=Math.max(280,P.clientWidth),h=300,L=48,R=14,T=24,B=40;
+ const xs=[...A.map(a=>a.desvio*100),(O.desvio??0)*100],sx=W<500?20:10,x0=Math.floor(Math.min(...xs)/sx)*sx,x1=Math.ceil(Math.max(...xs)/sx)*sx,st=passo(Math.max(...A.map(a=>a.alvo))),Y=Math.ceil(Math.max(...A.map(a=>a.alvo))*1.02/st)*st;
+ const x=v=>L+(W-L-R)*(v-x0)/(x1-x0),y=v=>T+(h-T-B)*(1-v/Y),g=S('svg',{viewBox:'0 0 '+W+' '+h,height:h,role:'img','aria-label':'Preço em '+ma+' conforme a produção de SC. A tabela abaixo traz os valores.'});P.append(g);
+ for(let v=0;v<=Y+1e-9;v+=st)g.append(S('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v?'var(--grid)':'var(--axis)'}),S('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},'R$ '+f(v,st%1?1:0)));
+ for(let v=x0;v<=x1;v+=sx)g.append(S('text',{x:x(v),y:h-20,'text-anchor':'middle'},(v>0?'+':v<0?'−':'')+Math.abs(v)+'%'));
+ g.append(S('line',{x1:x(0),x2:x(0),y1:T,y2:h-B,stroke:'var(--axis)'}),S('text',{x:L+(W-L-R)/2,y:h-3,'text-anchor':'middle'},'← falta · produção de SC contra a média · sobra →'));
+ if(O.desvio!=null){const a=x(O.desvio*100);g.append(S('line',{x1:a,x2:a,y1:T,y2:h-B,stroke:'var(--ink2)','stroke-width':1.5,'stroke-dasharray':'6 4'}),S('text',{x:a,y:T-8,'text-anchor':'middle',class:'v'},nm(O.safra)+(O.estimado?' (estimada)':'')))}
+ const rot=[...A].sort((a,b)=>b.alvo-a.alvo).slice(0,2).concat([...A].sort((a,b)=>a.alvo-b.alvo).slice(0,1));
+ A.forEach(a=>{const cx=x(a.desvio*100),cy=y(a.alvo);g.append(S('circle',{cx,cy,r:5,fill:'var(--s1)',stroke:'var(--surf)','stroke-width':2}));if(rot.includes(a))g.append(S('text',a.desvio<0?{x:cx-9,y:cy+4,'text-anchor':'end'}:{x:cx+9,y:cy+4},nm(a.safra)));
+  const z=S('circle',{cx,cy,r:13,fill:'transparent',tabindex:0,'aria-label':'Safra '+nm(a.safra)}),s=()=>{const b=z.getBoundingClientRect();showTip(b.right,b.top,'Safra '+nm(a.safra),[{v:p(a.desvio),n:'de produção contra a média'},{v:'R$ '+f(a.origem),n:'em '+mo},{v:'R$ '+f(a.alvo),n:'em '+ma}])};z.addEventListener('pointerenter',s);z.addEventListener('focus',s);z.addEventListener('pointerleave',hide);z.addEventListener('blur',hide);g.append(z)});
+ tabela(box,['Safra','Produção contra a média','Preço em '+mo,'Preço em '+ma],A.map(a=>[nm(a.safra),p(a.desvio),f(a.origem),f(a.alvo)]).reverse());
+ tb('#ot',['Produção em SC','Safras','Preço típico em '+mo,'Preço típico em '+ma,'Subiu até '+ma],O.grupos.map(q=>[q.nome,String(q.n),q.n?'R$ '+f(q.origem):'–',q.n?'R$ '+f(q.alvo):'–',q.subiu+' de '+q.n]));
+ $('#o2').textContent='Falta: mais de '+lim+'% abaixo da média das 3 safras anteriores. Sobra: mais de '+lim+'% acima. Aqui a conta usa a colheita final, que só se conhece meses depois.';
+ tb('#oc',['Colheita em SC','Contra a média','Previsão em '+ma],O.cenarios.map(q=>[q.nome,p(q.desvio),'R$ '+f(q.preco)]));
+ $('#o3').textContent='Mesma conta da previsão principal, somando a produção. É o número do meio: no teste, o erro médio foi de '+f(O.erro*100,0)+'% com a produção e '+f(O.erro_sem_oferta*100,0)+'% sem ela.'+(O.erro<O.erro_sem_oferta*.95?'':' Ou seja, a produção não deixou a previsão mais certeira. Use a tabela só para ter noção do tamanho do efeito.');
+ const u=O.ultimo_ibge;tb('#oe',['Mil toneladas','Safra '+u,'Média das 3 anteriores','Diferença','Estimativa '+O.safra,'Contra '+u],[...O.estados.map(q=>[q.uf,mil(q.t),mil(q.media),p(q.t/q.media-1),q.est?mil(q.est.oficial_t):'–',q.est?p(q.est.variacao):'–']),['Brasil',mil(O.brasil.t),mil(O.brasil.media),p(O.brasil.t/O.brasil.media-1),'–','–']]);
+ const d=el('div');$('#oe').append(d);tabela(d,['Microrregião','Mil toneladas em '+u],O.micros.map(q=>[q.nome+' – '+q.uf,mil(q.t)]));d.querySelector('summary').textContent='Ver as 12 maiores regiões produtoras';
+ $('#o4').textContent='Safra '+u+' em SC é a que começou a ser colhida no fim de '+u+'. A variação da estimativa é contra o número que a própria Epagri ou o Deral publicaram para a safra anterior, um pouco diferente do IBGE. Traço: estado sem estimativa encontrada.'}
+function teto(){const Q=window.TETO;if(!Q)return;$('#teto').hidden=false;
+ const tb=(id,cab,l)=>{const t=el('table');[cab,...l].forEach((a,j)=>{const r=el('tr');a.forEach((c,i)=>r.append(el(i&&j?'td':'th',{},c)));t.append(r)});$(id).replaceChildren(t)},dt=Q.dolar_data.split('-').reverse().join('/');
+ $('#t0').textContent='Em março entra muita cebola argentina. O gráfico compara, em cada março, o preço ao produtor em SC com o custo dessa cebola posta no Brasil, em R$/kg de '+mn(Q.reais_de)+'.';
+ const an=[];for(let a=Q.marco[0].ano;a<=Q.marco.at(-1).ano;a++)an.push(Q.marco.find(m=>m.ano==a)??{ano:a});
+ chart('#ct',{rows:an.map(m=>({rot:'março de '+m.ano,tick:String(m.ano)})),series:[{n:'Preço ao produtor em SC',c:'var(--s1)',v:an.map(m=>m.preco??null)},{n:'Custo da cebola argentina',c:'var(--s2)',v:an.map(m=>m.custo??null)}],tipo:'line',fim:true});
+ $('#t1').textContent='O custo é o valor declarado na alfândega com frete e seguro. Não inclui imposto, frete dentro do Brasil, perdas nem margem do importador. Por isso o preço em SC costuma ficar acima dele.';
+ if(!$('#tdol').value){$('#tdol').value=Q.dolar.toFixed(2);$('#tusd').value=Q.argentina.usd.toFixed(2)}
+ const calc=()=>{const d=+$('#tdol').value,u=+$('#tusd').value,c=d*u;if(!(c>0)){$('#t2').textContent='Preencha o dólar e o custo da cebola argentina.';$('#tt').replaceChildren();return}
+  const p=Math.min(90,Math.max(0,+$('#perda').value||0))/100,G=window.PRODUTOR,e=G&&G.origem.slice(5)>='11'?G.preco/(1-p):null,ac=e?Q.marco.filter(m=>m.razao*c>e).length:0;
+  $('#t2').textContent='Custo da cebola argentina: R$ '+f(c)+'/kg.'+(e?' Para guardar empatar com '+f(p*100,0)+'% de perda, março precisaria de R$ '+f(e)+'/kg, ou '+f(e/c,1)+' vezes esse custo. Isso aconteceu em '+ac+' de '+Q.marco.length+' safras.':'');
+  tb('#tt',['Nos marços desde '+Q.marco[0].ano,'Preço sobre o custo','Daria ao produtor'],[['O mais comum',Q.tipico],['9 em cada 10 ficaram abaixo de',Q.alto],['Recorde ('+Q.ano_recorde+')',Q.recorde]].map(([n,r])=>[n,f(r,1)+' vezes','R$ '+f(r*c)]))};
+ $('#tdol').oninput=$('#tusd').oninput=calc;$('#perda').addEventListener('input',calc);calc();
+ $('#t3').textContent='Já preenchido com o dólar de '+dt+' e o custo argentino de '+mn(Q.argentina.mes)+' (US$ '+f(Q.argentina.usd)+'). Em março de '+Q.ultimo_marco.ano+' esse custo foi de US$ '+f(Q.ultimo_marco.usd)+'. Não é um limite rígido: em 2013 e 2024 o preço ficou bem acima do comum.';
+ tb('#tg',['Atacado contra o custo da cebola europeia','Meses','Importação típica no mês seguinte','Maior importação'],Q.grupos.map(g=>[g.nome,String(g.n),g.n?f(g.tipico/1000,1)+' mil t':'–',g.n?f(g.maior/1000,1)+' mil t':'–']));
+ $('#t4').textContent='Agosto a janeiro, desde o fim de 2021, quando a concorrente de fora costuma ser a cebola da Holanda e da Espanha. Em '+mn(Q.atacado.mes)+' o atacado estava em '+f(Q.atacado.razao*100,0)+'% desse custo (R$ '+f(Q.atacado.preco)+'/kg). O máximo do período foi '+f(Q.maior_razao*100,0)+'%.'}
+function guardar(){const G=window.PRODUTOR;if(!G)return;$('#guardar').hidden=false;
+ const alvo=G.alvos.find(a=>a.mes.endsWith('-03'))??G.alvos.at(-1),A=alvo?.safras??[],mo=MES[+G.origem.slice(5)-1],ma=MES[+(alvo?.mes??G.origem).slice(5)-1],sg=x=>(x>=1?'+':'−')+f(Math.abs(x-1)*100,0)+'%';
+ const nc=v=>f(v); $('#g0').textContent='Cada ponto é uma safra desde 1998: o preço ao produtor em '+mo+' e quanto ele mudou até '+ma+', já descontada a inflação. Em reais de '+mn(G.reais_de)+'.';
+ const al=$('#gal');al.hidden=!G.fora;al.textContent='Atenção: o preço de '+mn(G.origem)+' (R$ '+f(G.preco)+'/kg) é maior que o de qualquer '+mo+' desde 1998 (o maior era R$ '+f(G.maximo)+'). Nunca houve uma safra igual para comparar, então a previsão abaixo vale menos que o normal.';
+ const box=$('#cg');box.replaceChildren();const P=el('div',{class:'plot'});box.append(P);const W=Math.max(280,P.clientWidth),h=300,L=48,R=14,T=24,B=40;
+ const X=Math.ceil(Math.max(G.preco,...A.map(a=>a.origem))*1.06),ys=A.map(a=>(a.razao-1)*100),sy=passo(Math.max(...ys)-Math.min(0,...ys)),y0=Math.floor(Math.min(0,...ys)/sy)*sy,y1=Math.ceil(Math.max(...ys)/sy)*sy;
+ const x=v=>L+(W-L-R)*v/X,y=v=>T+(h-T-B)*(1-(v-y0)/(y1-y0));
+ const g=S('svg',{viewBox:'0 0 '+W+' '+h,height:h,role:'img','aria-label':'Mudança do preço de '+mo+' a '+ma+' conforme o preço de '+mo+'. A tabela abaixo traz os valores.'});P.append(g);
+ for(let v=y0;v<=y1;v+=sy)g.append(S('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v?'var(--grid)':'var(--ink2)'}),S('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},(v>0?'+':v<0?'−':'')+Math.abs(v)+'%'));
+ for(let v=1;v<=X;v++)g.append(S('text',{x:x(v),y:h-20,'text-anchor':'middle'},'R$ '+v));
+ g.append(S('text',{x:L+(W-L-R)/2,y:h-3,'text-anchor':'middle'},'Preço ao produtor em '+mo+' (R$/kg)'));
+ g.append(S('line',{x1:x(G.preco),x2:x(G.preco),y1:T,y2:h-B,stroke:'var(--ink2)','stroke-width':1.5,'stroke-dasharray':'6 4'}),S('text',{x:x(G.preco)-6,y:T+10,'text-anchor':'end',class:'v'},'Agora: R$ '+f(G.preco)));
+ const rot=new Set([...A].sort((a,b)=>b.origem-a.origem).slice(0,4).concat([...A].sort((a,b)=>b.razao-a.razao).slice(0,1)).map(a=>a.safra)),nm=a=>a.safra+'/'+String(a.safra+1).slice(2);
+ const pos=[];[...A].filter(a=>rot.has(a.safra)).sort((a,b)=>b.origem-a.origem).forEach(a=>{const cx=x(a.origem),cy=y((a.razao-1)*100);for(const[lx,ly]of [[cx+9,cy+4],[cx-57,cy+4],[cx-24,cy-10]]){if(lx+48>W||pos.some(p=>Math.abs(p[0]-lx)<52&&Math.abs(p[1]-ly)<14))continue;pos.push([lx,ly]);g.append(S('text',{x:lx,y:ly},nm(a)));break}});
+ A.forEach(a=>{const cx=x(a.origem),cy=y((a.razao-1)*100);g.append(S('circle',{cx,cy,r:5,fill:'var(--s1)',stroke:'var(--surf)','stroke-width':2}));
+  const z=S('circle',{cx,cy,r:13,fill:'transparent',tabindex:0,'aria-label':'Safra '+nm(a)+': '+sg(a.razao)});const s=()=>{const b=z.getBoundingClientRect();showTip(b.right,b.top,'Safra '+nm(a),[{v:'R$ '+f(a.origem),n:'em '+mo},{v:'R$ '+f(a.origem*a.razao),n:'em '+ma},{v:sg(a.razao),n:'de mudança'}])};z.addEventListener('pointerenter',s);z.addEventListener('focus',s);z.addEventListener('pointerleave',hide);z.addEventListener('blur',hide);g.append(z)});
+ tabela(box,['Safra','Preço em '+mo,'Preço em '+ma,'Mudança'],A.map(a=>[nm(a),f(a.origem),f(a.origem*a.razao),sg(a.razao)]).reverse());
+ const calc=()=>{const p=Math.min(90,Math.max(0,+$('#perda').value||0))/100,ok=a=>a.razao*(1-p)>1,top=[...A].sort((a,b)=>b.origem-a.origem).slice(0,5);
+  $('#g1').textContent='Com '+f(p*100,0)+'% de perda, guardar de '+mo+' até '+ma+' rendeu mais em '+A.filter(ok).length+' de '+A.length+' safras. Nas 5 safras com '+mo+' mais caro, em '+top.filter(ok).length+' de 5. Nesta safra, o preço em '+ma+' precisaria passar de R$ '+f(G.preco/(1-p))+'/kg só para empatar com os R$ '+f(G.preco)+' de '+mo+'. Não inclui custo de armazém nem juros.';
+  const tp=el('table'),lp=(c,q='td')=>{const r=el('tr');c.forEach((v,i)=>r.append(el(i?q:'th',{},v)));tp.append(r)};lp(['Perda','Safras em que guardar rendeu mais','Nas 5 de '+mo+' mais caro','Preço de empate em '+ma],'th');
+  [.15,.2,.3].forEach(q=>{const k=a=>a.razao*(1-q)>1;lp([f(q*100,0)+'%',A.filter(k).length+' de '+A.length,top.filter(k).length+' de 5','R$ '+f(G.preco/(1-q))])});$('#gp').replaceChildren(tp);
+  const Z=A.filter(a=>a.prevista),md=q=>Z.reduce((s,a)=>s+a.origem*q(a),0)/Z.length,tr=el('table'),lr=(c,q='td')=>{const r=el('tr');c.forEach((v,i)=>r.append(el(i?q:'th',{},v)));tr.append(r)},seg=a=>a.prevista*(1-p)>1;
+  lr(['Com '+f(p*100,0)+'% de perda','Média por kg colhido','Pior safra contra vender em '+mo],'th');
+  [['Vender tudo em '+mo,()=>1],['Guardar tudo até '+ma,a=>a.razao*(1-p)],['Metade em cada',a=>.5+.5*a.razao*(1-p)],['Seguir a previsão',a=>seg(a)?a.razao*(1-p):1]].forEach(([n,q])=>{const w=Math.min(...Z.map(q));lr([n,'R$ '+f(md(q)),w>=1?'igual':'−'+f((1-w)*100,0)+'%'])});$('#gr').replaceChildren(tr);
+  const at=alvo.previsto/G.preco*(1-p);$('#g3').textContent='Nas '+Z.length+' safras do teste, sempre usando só o que se sabia na época. Seguir a previsão é guardar quando ela compensa a perda e vender quando não compensa; ela apontou o lado certo em '+Z.filter(a=>seg(a)==(a.razao*(1-p)>1)).length+' de '+Z.length+'. Nesta safra, ela aponta para '+(at>1?'guardar':'vender')+'. Não inclui armazém nem juros.'};
+ $('#perda').oninput=calc;calc();
+ const bons=G.alvos.filter(a=>a.erro<a.erro_igual*.9),t=el('table'),lin=(a,q='td')=>{const r=el('tr');a.forEach((c,i)=>r.append(el(i?q:'th',{},c)));t.append(r)};
+ lin(['','Faixa provável ao produtor','Previsão','Erro médio no teste','Erro de supor preço igual','Safras testadas'],'th');bons.forEach(a=>lin([mn(a.mes),'R$ '+f(a.baixo)+' a '+f(a.alto),'R$ '+f(a.previsto),f(a.erro*100,0)+'%',f(a.erro_igual*100,0)+'%',String(a.testes)]));$('#gt').replaceChildren(t);
+ const fr=G.alvos.filter(a=>!bons.includes(a)).map(a=>MES[+a.mes.slice(5)-1]);$('#g2').textContent='A previsão parte do preço de '+mo+(G.metodo.includes('temp')?' e da temperatura da primavera em Ituporanga (setembro a novembro: '+f(G.temp,1)+' °C; média das safras: '+f(G.temp_media,1)+' °C). Depois de primavera quente, o preço costumou subir mais.':' e do que aconteceu em safras com preço parecido.')+' A faixa foi calculada para acertar cerca de 8 em cada 10 vezes.'+(fr.length?' Para '+fr.join(', ').replace(/, ([^,]*)$/,' e $1')+', o teste não mostrou ganho claro sobre supor o preço igual, por isso não mostro previsão.':'');
+ const re=G.registro.filter(q=>q.real!=null);if(re.length){const d=el('div');$('#gt').append(d);tabela(d,['Previsão para','Feita em','Faixa','Previsto','Aconteceu'],re.map(q=>[mn(q.mes_previsto),q.feita_em.split('-').reverse().join('/'),f(q.baixo)+' a '+f(q.alto),f(q.previsto),f(q.real)]).reverse());d.querySelector('summary').textContent='Previsões já feitas e o que aconteceu'}
+}
+function previsao(){const V=window.PREVISAO,u=D.precos.findLast(p=>p.preco_ceasas!=null);if(!V||V.origem!=u.mes)return; // previsão velha não aparece
+ $('#prev').hidden=false;const H=V.horizontes,r$=v=>'R$ '+f(v),pc=v=>f(v*100,0)+'%';
+ $('#pv0').textContent='Média de 8 Ceasas, R$/kg, em reais de '+mn(V.reais_de)+'. Feita com preços até '+mn(V.origem)+'. A faixa foi calculada para acertar cerca de 8 em cada 10 vezes.';
+ const p=D.precos.slice(-18),z=p.length-1,nu=p.map(()=>null),rows=[...p.map(x=>({rot:mn(x.mes)})),...H.map(h=>({rot:mn(h.mes)+' (previsão)',extra:[{v:f(h.baixo)+' a '+f(h.alto),n:'faixa'}]}))];
+ [...p,...H].forEach((x,i)=>{rows[i].tick=(i-z)%3==0?mn(x.mes):''});
+ const at=v=>{const a=[...nu];a[z]=V.ultimo;return a.concat(v)};
+ chart('#c0',{rows,tipo:'line',h:260,series:[{n:'Preço que aconteceu',c:'var(--s1)',v:[...p.map(x=>x.preco_ceasas==null?null:x.preco_ceasas*IP[V.reais_de]/(IP[x.mes]??IP[V.reais_de])),null,null,null]},{n:'Previsão (área clara = faixa provável)',c:'var(--s2)',dash:1,v:at(H.map(h=>h.previsto))}],faixa:{lo:at(H.map(h=>h.baixo)),hi:at(H.map(h=>h.alto))}});
+ const t=el('table');const lin=(a,g='td')=>{const r=el('tr');a.forEach((c,i)=>r.append(el(i?g:'th',{},c)));t.append(r)};
+ lin(['','Faixa provável','Previsão','Erro médio no teste','Erro de repetir o último preço','Acertou mais que repetir','Ficou na faixa'],'th');
+ H.forEach(h=>lin([mn(h.mes),r$(h.baixo)+' a '+f(h.alto),r$(h.previsto),pc(h.erro),pc(h.erro_repetir),h.melhor+' de '+h.testes,h.na_faixa+' de '+h.testes_faixa]));$('#pvt').replaceChildren(t);
+ $('#pv1').textContent='Como ler: em cada mês do passado, o modelo previu usando só os preços já conhecidos. Um ganho de 1 ou 2 pontos sobre “repetir o último preço” é pequeno; nesse caso, confie mais na faixa do que no número do meio.';
+ $('#pv2').textContent=V.altos?'Atenção: o preço está entre os 25% mais altos da série (acima de '+r$(V.altos.corte)+'). Em '+V.altos.caiu+' dos '+V.altos.meses+' meses assim, ele estava mais baixo 3 meses depois. São só '+V.altos.epocas+' épocas diferentes, então é um alerta, não uma regra.':'';
+ const g=V.registro.filter(x=>x.real!=null);if(g.length){const d=el('div');$('#pvt').append(d);tabela(d,['Previsão para','Feita em','Faixa','Previsto','Aconteceu'],g.map(x=>[mn(x.mes_previsto),x.feita_em.split('-').reverse().join('/'),f(x.baixo)+' a '+f(x.alto),f(x.previsto),f(x.real)]).reverse());d.querySelector('summary').textContent='Previsões já feitas e o que aconteceu'}}
+iniciar(()=>{tiles();guardar();oferta();teto();previsao()});
+
+},
+precos(V){
+// Funções usadas pelo painel e pelo histórico: formatos, inflação, gráficos e tabelas.
+if(!window.DADOS){document.querySelector('main').append('Não achei dados/dados.js. Rode "node atualizar.mjs" nesta pasta.');throw new Error('dados/dados.js não encontrado')}
+const D=window.DADOS,$=s=>V.querySelector(s),MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const f=(v,d=2)=>v==null?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mn=k=>MES[+k.slice(5)-1]+'/'+k.slice(2,4);
+const el=(t,a={},x)=>{const e=document.createElement(t);for(const k in a)k=='class'?e.className=a[k]:e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const S=(t,a={},x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const by=(a,k)=>Object.fromEntries(a.map(x=>[x.mes,x[k]]));
+let modo='real';const RAMPA=['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
+const IP=by(D.ipca,'indice'),IPu=D.ipca.at(-1),CH=by(D.clima,'chuva_mm'),IMP=by(D.importacao,'total_t'),ONI=by(D.oni,'oni'),PR=Object.fromEntries(D.precos.map(p=>[p.mes,p]));
+// Mês sem IPCA publicado ainda: usa o último índice (sem correção).
+const cor=(v,m)=>v==null?null:modo=='nom'?v:v*IPu.indice/(IP[m]??IPu.indice);
+const primavera=a=>{const v=['09','10','11'].map(m=>CH[a+'-'+m]);return v.some(x=>x==null)?null:v[0]+v[1]+v[2]};
+const anosCh=[...new Set(D.clima.map(c=>+c.mes.slice(0,4)))].map(a=>({ano:a,mm:primavera(a)})).filter(x=>x.mm!=null);
+const ref=anosCh.filter(x=>x.ano<=2020),media=ref.reduce((s,x)=>s+x.mm,0)/ref.length,umido=a=>{const x=anosCh.find(c=>c.ano==a);return !!x&&x.mm>=media*1.4};
+const corr=a=>{const n=a.length,m=i=>a.reduce((s,x)=>s+x[i],0)/n,p=m(0),q=m(1);let u=0,v=0,w=0;for(const[x,y]of a){u+=(x-p)*(y-q);v+=(x-p)**2;w+=(y-q)**2}return u/Math.sqrt(v*w)};
+
+const tip=$('#tip');
+function showTip(x,y,tit,rows){tip.replaceChildren(el('div',{},tit));for(const r of rows){const d=el('div');if(r.c){const i=el('i');i.style.background=r.c;d.append(i)}d.append(el('b',{},r.v),' '+(r.n||''));tip.append(d)}
+ tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(innerWidth-w-8,x+14))+'px';tip.style.top=Math.max(4,y-h-10)+'px'}
+const hide=()=>tip.style.display='none';addEventListener('scroll',hide,{passive:true});
+function passo(max){const b=10**Math.floor(Math.log10(max/4));return [1,2,2.5,5,10].map(k=>k*b).find(s=>max/s<=5)}
+
+// rows:[{k,rot,tick}], series:[{n,c,v:[...]}], tipo 'line'|'bar'
+function chart(id,{rows,series,tipo,dec=2,un='',h=230,hi,refl,fim,labs,faixa}){
+ const box=$(id);box.replaceChildren();const P=el('div',{class:'plot'});box.append(P);const W=Math.max(280,P.clientWidth),L=36,R=fim?58:10,T=refl?20:16,B=24;
+ const max=Math.max(...series.flatMap(s=>s.v.filter(x=>x!=null)),refl?.v??0,...(faixa?.hi??[]).filter(x=>x!=null)),st=passo(max),top=Math.ceil(max*1.02/st)*st,bw=(W-L-R)/rows.length;
+ const x=i=>L+bw*(i+.5),y=v=>T+(h-T-B)*(1-v/top);
+ const g=S('svg',{viewBox:`0 0 ${W} ${h}`,height:h,tabindex:0,role:'img','aria-label':box.parentNode.querySelector('h2').textContent+'. Use as setas para percorrer; a tabela abaixo traz os valores.'});P.append(g);
+ for(let v=0;v<=top+1e-9;v+=st){g.append(S('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v?'var(--grid)':'var(--axis)'}),S('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},f(v,st%1?1:0)))}
+ let ult=-99;rows.forEach((r,i)=>{if(r.tick&&x(i)-ult>String(r.tick).length*7+6){g.append(S('text',{x:x(i),y:h-6,'text-anchor':'middle'},r.tick));ult=x(i)}});
+ const marks=[];
+ if(faixa){const T=[[]];rows.forEach((_,i)=>faixa.lo[i]!=null?T.at(-1).push(i):T.at(-1).length&&T.push([]));for(const q of T)if(q.length)g.append(S('path',{d:'M'+q.map(i=>x(i)+','+y(faixa.hi[i])).join('L')+'L'+q.reverse().map(i=>x(i)+','+y(faixa.lo[i])).join('L')+'Z',fill:'var(--s2)','fill-opacity':.14}))}
+ for(const s of series){
+  if(tipo=='bar')s.v.forEach((v,i)=>{if(v==null)return;const w=Math.max(1,Math.min(24,bw-2)),a=x(i)-w/2,b=y(v),z=y(0),r=Math.min(4,w/2,z-b);
+   const p=S('path',{d:`M${a},${z}V${b+r}Q${a},${b} ${a+r},${b}H${a+w-r}Q${a+w},${b} ${a+w},${b+r}V${z}Z`,fill:hi?(hi(rows[i])?'var(--s1)':'var(--soft)'):s.c});marks[i]=p;g.append(p);
+   if(labs?.(rows[i],i))g.append(S('text',{x:x(i),y:b-5,'text-anchor':'middle',class:'v'},f(v,dec)))});
+  else{let d='',on=false;s.v.forEach((v,i)=>{if(v==null){on=false;return}d+=(on?'L':'M')+x(i)+','+y(v);on=true});g.append(S('path',{d,fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round',...(s.dash?{'stroke-dasharray':'2 6'}:{})}));
+   let lx=-99;if(hi)s.v.forEach((v,i)=>{if(v!=null&&hi(rows[i])){g.append(S('circle',{cx:x(i),cy:y(v),r:5,fill:s.c,stroke:'var(--surf)','stroke-width':2}));if(x(i)-lx<32)return;lx=x(i);g.append(S('text',{x:x(i),y:y(v)+19,'text-anchor':'middle',class:'v'},rows[i].rot))}});
+   if(fim){const i=s.v.findLastIndex(v=>v!=null);g.append(S('circle',{cx:x(i),cy:y(s.v[i]),r:4.5,fill:s.c,stroke:'var(--surf)','stroke-width':2}),S('text',{x:x(i)+9,y:y(s.v[i])+4,class:'v'},f(s.v[i],dec)))}}}
+ if(refl){g.append(S('line',{x1:L,x2:W-R,y1:y(refl.v),y2:y(refl.v),stroke:'var(--ink2)','stroke-width':1.5,'stroke-dasharray':'6 4'}));g.append(S('text',{x:L,y:12},'- - '+refl.n+': '+f(refl.v,dec)))}
+ const cr=S('line',{y1:T,y2:y(0),stroke:'var(--axis)',visibility:'hidden'});if(tipo=='line')g.append(cr);
+ let at=-1;const go=(i,cx,cy)=>{i=Math.max(0,Math.min(rows.length-1,i));marks[at]?.removeAttribute('opacity');at=i;marks[i]?.setAttribute('opacity',.75);cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('visibility','visible');
+  const b=g.getBoundingClientRect();showTip(cx??b.left+x(i)*b.width/W,cy??b.top+50,rows[i].rot,[...series.map(s=>({v:s.v[i]==null?'sem dado':f(s.v[i],dec)+un,n:series.length>1?s.n:'',c:series.length>1?s.c:null})),...(rows[i].extra||[])])};
+ const out=()=>{hide();cr.setAttribute('visibility','hidden');marks[at]?.removeAttribute('opacity');at=-1};
+ g.addEventListener('pointermove',e=>{const b=g.getBoundingClientRect();go(Math.floor(((e.clientX-b.left)*W/b.width-L)/bw),e.clientX,e.clientY)});g.addEventListener('pointerleave',out);g.addEventListener('blur',out);
+ g.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(at<0?rows.length-1:at+d)}});
+ if(series.length>1){const l=el('div',{class:'leg'});for(const s of series){const q=el('span'),i=el('i');i.style.background=s.c;q.append(i,s.n);l.append(q)}box.append(l)}
+ tabela(box,['',...series.map(s=>s.n),...(faixa?['Faixa']:[])],rows.map((r,i)=>[r.rot,...series.map(s=>f(s.v[i],dec)),...(faixa?[f(faixa.lo[i],dec)+' a '+f(faixa.hi[i],dec)]:[])]).reverse());
+}
+function tabela(box,cab,lin){const d=el('details');d.append(el('summary',{},'Ver números em tabela'));const w=el('div',{class:'scroll'}),t=el('table'),h=el('tr');cab.forEach(c=>h.append(el('th',{},c)));t.append(h);lin.forEach(l=>{const r=el('tr');l.forEach((c,i)=>r.append(el(i?'td':'th',{},c)));t.append(r)});w.append(t);d.append(w);box.append(d)}
+
+const pct=(a,b)=>{const p=(a/b-1)*100;return (p>=0?'+':'−')+f(Math.abs(p),0)+'%'};
+
+/** Liga a página: desenha agora e de novo quando a largura da tela ou o tipo de preço muda. */
+function iniciar(desenhar){
+ $('#upd').textContent='Dados públicos baixados em '+D.atualizado.split('-').reverse().join('/')+'. Passe o mouse ou toque nos gráficos para ver os valores.';
+ const tudo=()=>{$('#base').textContent=modo=='real'?'Preços em reais de '+mn(IPu.mes)+', corrigidos pela inflação (IPCA)':'Sem descontar a inflação';desenhar()};
+ V.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{modo=b.dataset.m;V.querySelectorAll('[data-m]').forEach(q=>q.setAttribute('aria-pressed',q==b));tudo()});
+ let w=innerWidth;addEventListener('resize',()=>{if(!V.hidden&&innerWidth!=w){w=innerWidth;tudo()}});tudo()}
+
+// Preços por dia, semana ou mês, com a faixa do que costuma acontecer depois.
+const Q=window.PRECOS_DIA,est={ver:'semana'},sf=d=>+d.slice(5,7)>=9?+d.slice(0,4):d.slice(0,4)-1,nmS=s=>s+'/'+String(s+1).slice(2),br=d=>d.slice(8)+'/'+d.slice(5,7),br4=d=>br(d)+'/'+d.slice(0,4);
+const segunda=d=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10)};
+const P=(Q?.precos??[]).map(([d,r,c,a,m,z])=>({d,r,c:c=='3 a 5'?'3':c,velha:c=='3 a 5',a,m,z}));
+function opcoes(){const op=(id,l)=>$(id).replaceChildren(...l.map(([v,t])=>{const o=el('option',{value:v},t);return o}));
+ op('#freg',[...new Set(P.map(p=>p.r))].sort((a,b)=>(b==Q.regiao)-(a==Q.regiao)||a.localeCompare(b)).map(r=>[r,r]));
+ op('#fcla',[['3','Classe 3 (até mai/26: 3 a 5)'],['4','Classe 4'],['2','Classe 2']]);
+ op('#fsaf',[...[...new Set(P.map(p=>sf(p.d)))].sort((a,b)=>b-a).map(s=>[s,'Safra '+nmS(s)]),['todas','Todas as safras']]);
+ for(const i of ['#freg','#fcla','#fsaf'])$(i).onchange=desenhar;
+ V.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{est.ver=b.dataset.ver;V.querySelectorAll('[data-ver]').forEach(q=>q.setAttribute('aria-pressed',q==b));desenhar()})}
+function agrupar(L){const k=est.ver=='dia'?d=>d:est.ver=='semana'?segunda:d=>d.slice(0,7),G=new Map();for(const p of L){const q=k(p.d);G.has(q)?G.get(q).push(p):G.set(q,[p])}
+ return [...G].map(([k,g])=>({k,d:g[0].d,n:g.length,a:Math.min(...g.map(p=>p.a)),m:g.reduce((s,p)=>s+p.m,0)/g.length,z:Math.max(...g.map(p=>p.z))}))}
+function desenhar(){const reg=$('#freg').value,cla=$('#fcla').value,saf=$('#fsaf').value,L=P.filter(p=>p.r==reg&&p.c==cla&&(saf=='todas'||sf(p.d)==saf)),box=$('#cp');
+ $('#ph').textContent='Preço ao produtor por '+(est.ver=='mes'?'mês':est.ver)+' – '+reg;
+ if(!L.length){box.replaceChildren(el('p',{class:'aviso'},'A Epagri não publicou preço para esta região, classe e safra. Tente outra combinação.'));$('#pres').textContent=''}
+ else{const G=agrupar(L),linhas=[],rot=g=>est.ver=='dia'?br4(g.d):est.ver=='semana'?'semana de '+br4(g.k):mn(g.k);let mAnt='';
+  G.forEach((g,i)=>{const ant=G[i-1];if(ant&&Date.parse(g.d)-Date.parse(ant.d)>(est.ver=='mes'?62:21)*864e5)linhas.push({rot:'sem preço publicado',tick:''});
+   const m=g.d.slice(0,7),t=saf=='todas'?(ant&&sf(ant.d)==sf(g.d)?'':nmS(sf(g.d))):m!=mAnt?mn(m):'';mAnt=m;linhas.push({rot:rot(g),tick:t,g,extra:[{v:f(g.a)+' a '+f(g.z),n:'menor e maior'},...(est.ver=='dia'?[]:[{v:String(g.n),n:g.n>1?'dias com preço':'dia com preço'}])]})});
+  const v=k=>linhas.map(l=>l.g?l.g[k]:null);
+  chart('#cp',{rows:linhas,tipo:'line',h:280,fim:1,un:' por saco',series:[{n:'Preço mais comum, R$ por saco de 20 kg',c:'var(--s1)',v:v('m')}],faixa:{lo:v('a'),hi:v('z')}});
+  const u=G.at(-1),a=G.at(-2),nome={dia:'No dia ',semana:'Na semana de ',mes:'Em '}[est.ver]+(est.ver=='mes'?mn(u.k):br4(est.ver=='dia'?u.d:u.k)),perto=a&&Date.parse(u.d)-Date.parse(a.d)<=(est.ver=='mes'?62:21)*864e5;
+  $('#pres').textContent=nome+': R$ '+f(u.m)+' por saco (R$ '+f(u.m/20)+'/kg), indo de '+f(u.a)+' a '+f(u.z)+'.'+(perto?' '+(Math.abs(u.m/a.m-1)<.005?'Igual ao preço anterior.':pct(u.m,a.m)+' em relação '+({dia:'ao preço anterior',semana:'à semana anterior com preço',mes:'ao mês anterior'})[est.ver]+'.'):'')}
+ perspectiva()}
+function perspectiva(){const t=el('table'),lin=(c,q='td')=>{const r=el('tr');c.forEach((v,i)=>r.append(el(i?q:'th',{},v)));t.append(r)},u=Q.ultimo,G=window.PRODUTOR,pc=v=>f(v*100,0)+'%';
+ if(est.ver=='mes'){const bons=(G?.alvos??[]).filter(a=>a.erro<a.erro_igual*.9);lin(['Mês','Faixa provável por saco','Número do meio','Erro médio no teste'],'th');bons.forEach(a=>lin([mn(a.mes),'R$ '+f(a.baixo*20,0)+' a '+f(a.alto*20,0),'R$ '+f(a.previsto*20,0),pc(a.erro)]));
+  $('#pp').textContent='Média de SC, pela mesma previsão da página Vender, feita com o preço de '+mn(G.origem)+'. Valores em reais de '+mn(G.reais_de)+'.';
+  $('#pn').textContent='Estes preços daqui a meses partem da média mensal, não do último dia. Dezembro e janeiro ficam de fora quando o teste não mostra ganho.'}
+ else{const H=Q.prazos.filter(h=>est.ver=='dia'?h.dias<=7:h.dias>=7);lin(['Depois de','Faixa provável por saco','Subiu','Ficou igual','Caiu','Ficou na faixa no teste'],'th');H.forEach(h=>lin([h.nome,'R$ '+f(u.comum*h.baixo,0)+' a '+f(u.comum*h.alto,0),pc(h.subiu),pc(h.igual),pc(h.caiu),pc(h.na_faixa)]));
+  $('#pp').textContent='Partindo do último preço no '+Q.regiao+': R$ '+f(u.comum)+' por saco da classe '+u.classe+', em '+br4(u.data)+'. A faixa vem de quanto o preço mudou nesse prazo, de novembro a maio, em '+H[0].safras+' safras.';
+  $('#pn').textContent='Não há número do meio porque nenhum sinal testado (tendência recente, época, nível do preço, diferença entre menor e maior) acertou mais de forma consistente em até 2 semanas do que supor o preço igual ao de hoje. São poucas safras, e nenhuma começou tão cara quanto esta.'}
+ $('#pt').replaceChildren(t)}
+if(!Q)$('main').append('Não achei dados/precos_dia.js. Rode "node atualizar.mjs" nesta pasta.');else{opcoes();iniciar(desenhar)}
+
+},
+historico(V){
+// Funções usadas pelo painel e pelo histórico: formatos, inflação, gráficos e tabelas.
+if(!window.DADOS){document.querySelector('main').append('Não achei dados/dados.js. Rode "node atualizar.mjs" nesta pasta.');throw new Error('dados/dados.js não encontrado')}
+const D=window.DADOS,$=s=>V.querySelector(s),MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const f=(v,d=2)=>v==null?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mn=k=>MES[+k.slice(5)-1]+'/'+k.slice(2,4);
+const el=(t,a={},x)=>{const e=document.createElement(t);for(const k in a)k=='class'?e.className=a[k]:e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const S=(t,a={},x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const by=(a,k)=>Object.fromEntries(a.map(x=>[x.mes,x[k]]));
+let modo='real';const RAMPA=['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
+const IP=by(D.ipca,'indice'),IPu=D.ipca.at(-1),CH=by(D.clima,'chuva_mm'),IMP=by(D.importacao,'total_t'),ONI=by(D.oni,'oni'),PR=Object.fromEntries(D.precos.map(p=>[p.mes,p]));
+// Mês sem IPCA publicado ainda: usa o último índice (sem correção).
+const cor=(v,m)=>v==null?null:modo=='nom'?v:v*IPu.indice/(IP[m]??IPu.indice);
+const primavera=a=>{const v=['09','10','11'].map(m=>CH[a+'-'+m]);return v.some(x=>x==null)?null:v[0]+v[1]+v[2]};
+const anosCh=[...new Set(D.clima.map(c=>+c.mes.slice(0,4)))].map(a=>({ano:a,mm:primavera(a)})).filter(x=>x.mm!=null);
+const ref=anosCh.filter(x=>x.ano<=2020),media=ref.reduce((s,x)=>s+x.mm,0)/ref.length,umido=a=>{const x=anosCh.find(c=>c.ano==a);return !!x&&x.mm>=media*1.4};
+const corr=a=>{const n=a.length,m=i=>a.reduce((s,x)=>s+x[i],0)/n,p=m(0),q=m(1);let u=0,v=0,w=0;for(const[x,y]of a){u+=(x-p)*(y-q);v+=(x-p)**2;w+=(y-q)**2}return u/Math.sqrt(v*w)};
+
+const tip=$('#tip');
+function showTip(x,y,tit,rows){tip.replaceChildren(el('div',{},tit));for(const r of rows){const d=el('div');if(r.c){const i=el('i');i.style.background=r.c;d.append(i)}d.append(el('b',{},r.v),' '+(r.n||''));tip.append(d)}
+ tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(innerWidth-w-8,x+14))+'px';tip.style.top=Math.max(4,y-h-10)+'px'}
+const hide=()=>tip.style.display='none';addEventListener('scroll',hide,{passive:true});
+function passo(max){const b=10**Math.floor(Math.log10(max/4));return [1,2,2.5,5,10].map(k=>k*b).find(s=>max/s<=5)}
+
+// rows:[{k,rot,tick}], series:[{n,c,v:[...]}], tipo 'line'|'bar'
+function chart(id,{rows,series,tipo,dec=2,un='',h=230,hi,refl,fim,labs,faixa}){
+ const box=$(id);box.replaceChildren();const P=el('div',{class:'plot'});box.append(P);const W=Math.max(280,P.clientWidth),L=36,R=fim?58:10,T=refl?20:16,B=24;
+ const max=Math.max(...series.flatMap(s=>s.v.filter(x=>x!=null)),refl?.v??0,...(faixa?.hi??[]).filter(x=>x!=null)),st=passo(max),top=Math.ceil(max*1.02/st)*st,bw=(W-L-R)/rows.length;
+ const x=i=>L+bw*(i+.5),y=v=>T+(h-T-B)*(1-v/top);
+ const g=S('svg',{viewBox:`0 0 ${W} ${h}`,height:h,tabindex:0,role:'img','aria-label':box.parentNode.querySelector('h2').textContent+'. Use as setas para percorrer; a tabela abaixo traz os valores.'});P.append(g);
+ for(let v=0;v<=top+1e-9;v+=st){g.append(S('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v?'var(--grid)':'var(--axis)'}),S('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},f(v,st%1?1:0)))}
+ let ult=-99;rows.forEach((r,i)=>{if(r.tick&&x(i)-ult>String(r.tick).length*7+6){g.append(S('text',{x:x(i),y:h-6,'text-anchor':'middle'},r.tick));ult=x(i)}});
+ const marks=[];
+ if(faixa){const T=[[]];rows.forEach((_,i)=>faixa.lo[i]!=null?T.at(-1).push(i):T.at(-1).length&&T.push([]));for(const q of T)if(q.length)g.append(S('path',{d:'M'+q.map(i=>x(i)+','+y(faixa.hi[i])).join('L')+'L'+q.reverse().map(i=>x(i)+','+y(faixa.lo[i])).join('L')+'Z',fill:'var(--s2)','fill-opacity':.14}))}
+ for(const s of series){
+  if(tipo=='bar')s.v.forEach((v,i)=>{if(v==null)return;const w=Math.max(1,Math.min(24,bw-2)),a=x(i)-w/2,b=y(v),z=y(0),r=Math.min(4,w/2,z-b);
+   const p=S('path',{d:`M${a},${z}V${b+r}Q${a},${b} ${a+r},${b}H${a+w-r}Q${a+w},${b} ${a+w},${b+r}V${z}Z`,fill:hi?(hi(rows[i])?'var(--s1)':'var(--soft)'):s.c});marks[i]=p;g.append(p);
+   if(labs?.(rows[i],i))g.append(S('text',{x:x(i),y:b-5,'text-anchor':'middle',class:'v'},f(v,dec)))});
+  else{let d='',on=false;s.v.forEach((v,i)=>{if(v==null){on=false;return}d+=(on?'L':'M')+x(i)+','+y(v);on=true});g.append(S('path',{d,fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round',...(s.dash?{'stroke-dasharray':'2 6'}:{})}));
+   let lx=-99;if(hi)s.v.forEach((v,i)=>{if(v!=null&&hi(rows[i])){g.append(S('circle',{cx:x(i),cy:y(v),r:5,fill:s.c,stroke:'var(--surf)','stroke-width':2}));if(x(i)-lx<32)return;lx=x(i);g.append(S('text',{x:x(i),y:y(v)+19,'text-anchor':'middle',class:'v'},rows[i].rot))}});
+   if(fim){const i=s.v.findLastIndex(v=>v!=null);g.append(S('circle',{cx:x(i),cy:y(s.v[i]),r:4.5,fill:s.c,stroke:'var(--surf)','stroke-width':2}),S('text',{x:x(i)+9,y:y(s.v[i])+4,class:'v'},f(s.v[i],dec)))}}}
+ if(refl){g.append(S('line',{x1:L,x2:W-R,y1:y(refl.v),y2:y(refl.v),stroke:'var(--ink2)','stroke-width':1.5,'stroke-dasharray':'6 4'}));g.append(S('text',{x:L,y:12},'- - '+refl.n+': '+f(refl.v,dec)))}
+ const cr=S('line',{y1:T,y2:y(0),stroke:'var(--axis)',visibility:'hidden'});if(tipo=='line')g.append(cr);
+ let at=-1;const go=(i,cx,cy)=>{i=Math.max(0,Math.min(rows.length-1,i));marks[at]?.removeAttribute('opacity');at=i;marks[i]?.setAttribute('opacity',.75);cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('visibility','visible');
+  const b=g.getBoundingClientRect();showTip(cx??b.left+x(i)*b.width/W,cy??b.top+50,rows[i].rot,[...series.map(s=>({v:s.v[i]==null?'sem dado':f(s.v[i],dec)+un,n:series.length>1?s.n:'',c:series.length>1?s.c:null})),...(rows[i].extra||[])])};
+ const out=()=>{hide();cr.setAttribute('visibility','hidden');marks[at]?.removeAttribute('opacity');at=-1};
+ g.addEventListener('pointermove',e=>{const b=g.getBoundingClientRect();go(Math.floor(((e.clientX-b.left)*W/b.width-L)/bw),e.clientX,e.clientY)});g.addEventListener('pointerleave',out);g.addEventListener('blur',out);
+ g.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(at<0?rows.length-1:at+d)}});
+ if(series.length>1){const l=el('div',{class:'leg'});for(const s of series){const q=el('span'),i=el('i');i.style.background=s.c;q.append(i,s.n);l.append(q)}box.append(l)}
+ tabela(box,['',...series.map(s=>s.n),...(faixa?['Faixa']:[])],rows.map((r,i)=>[r.rot,...series.map(s=>f(s.v[i],dec)),...(faixa?[f(faixa.lo[i],dec)+' a '+f(faixa.hi[i],dec)]:[])]).reverse());
+}
+function tabela(box,cab,lin){const d=el('details');d.append(el('summary',{},'Ver números em tabela'));const w=el('div',{class:'scroll'}),t=el('table'),h=el('tr');cab.forEach(c=>h.append(el('th',{},c)));t.append(h);lin.forEach(l=>{const r=el('tr');l.forEach((c,i)=>r.append(el(i?'td':'th',{},c)));t.append(r)});w.append(t);d.append(w);box.append(d)}
+
+const pct=(a,b)=>{const p=(a/b-1)*100;return (p>=0?'+':'−')+f(Math.abs(p),0)+'%'};
+
+/** Liga a página: desenha agora e de novo quando a largura da tela ou o tipo de preço muda. */
+function iniciar(desenhar){
+ $('#upd').textContent='Dados públicos baixados em '+D.atualizado.split('-').reverse().join('/')+'. Passe o mouse ou toque nos gráficos para ver os valores.';
+ const tudo=()=>{$('#base').textContent=modo=='real'?'Preços em reais de '+mn(IPu.mes)+', corrigidos pela inflação (IPCA)':'Sem descontar a inflação';desenhar()};
+ V.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{modo=b.dataset.m;V.querySelectorAll('[data-m]').forEach(q=>q.setAttribute('aria-pressed',q==b));tudo()});
+ let w=innerWidth;addEventListener('resize',()=>{if(!V.hidden&&innerWidth!=w){w=innerWidth;tudo()}});tudo()}
+
+// Histórico: preços, clima, área e importação ao longo dos anos.
+function heat(){const box=$('#c2');box.replaceChildren();const v=D.precos.map(p=>cor(p.preco_ceasas,p.mes)).filter(x=>x!=null),lo=Math.min(...v),hi=Math.max(...v),R=RAMPA;
+ const w=el('div',{class:'scroll'}),t=el('table',{class:'heat'}),h=el('tr');h.append(el('th',{},''));MES.forEach(m=>h.append(el('th',{},m)));t.append(h);
+ for(const a of [...new Set(D.precos.map(p=>p.mes.slice(0,4)))]){const r=el('tr');r.append(el('th',{},a));MES.forEach((_,i)=>{const k=a+'-'+String(i+1).padStart(2,'0'),x=cor(PR[k]?.preco_ceasas,k),c=el('td',{},x==null?'':f(x));if(x!=null){const q=Math.round((x-lo)/(hi-lo)*10);c.style.background=R[q];c.style.color=q>5?'#fff':'#0b0b0b'}r.append(c)});t.append(r)}w.append(t);box.append(w)}
+function safrasProdutor(){const G=window.PRODUTOR;if(!G)return;$('#hp').hidden=false;
+ const N=Object.fromEntries(G.meses.map(q=>[q.mes,q.nominal])),ord=[11,12,1,2,3,4,5],ul=G.meses.at(-1).mes,uS=+ul.slice(5)>=11?+ul.slice(0,4):+ul.slice(0,4)-1,lns=[];
+ for(let s=uS;s>=1998;s--)lns.push([s+'/'+String(s+1).slice(2),...ord.map(m=>{const k=(m>=11?s:s+1)+'-'+String(m).padStart(2,'0');return cor(N[k],k)})]);
+ const vs=lns.flatMap(l=>l.slice(1)).filter(v=>v!=null),lo=Math.min(...vs),hi=Math.max(...vs),mk=ls=>{const t=el('table',{class:'heat'}),h=el('tr');h.append(el('th',{},'Safra'));ord.forEach(m=>h.append(el('th',{},MES[m-1])));t.append(h);ls.forEach(l=>{const r=el('tr');r.append(el('th',{},l[0]));l.slice(1).forEach(v=>{const c=el('td',{},v==null?'':f(v));if(v!=null){const q=Math.round((v-lo)/(hi-lo)*10);c.style.background=RAMPA[q];c.style.color=q>5?'#fff':'#0b0b0b'}r.append(c)});t.append(r)});const w=el('div',{class:'scroll'});w.append(t);return w};
+ const d=el('details');d.append(el('summary',{},'Ver as safras mais antigas, desde 1998'),mk(lns.slice(12)));d.lastChild.style.maxHeight='none';$('#chp').replaceChildren(mk(lns.slice(0,12)),d)}
+function graficos(){
+ const m=D.precos.map(p=>({rot:mn(p.mes),tick:p.mes.endsWith('-01')?p.mes.slice(0,4):''}));
+ chart('#c1',{rows:m,tipo:'line',fim:1,h:270,un:' R$/kg',series:[{n:'Média de 8 Ceasas',c:'var(--s1)',v:D.precos.map(p=>cor(p.preco_ceasas,p.mes))},{n:'Ceasa São José (SC)',c:'var(--s2)',v:D.precos.map(p=>cor(p.preco_sao_jose,p.mes))}]});
+ heat();
+ const an=D.safras.map(s=>({rot:String(s.ano),tick:s.ano%5?'':s.ano,ano:s.ano}));
+ const ps=D.safras.map(s=>cor(s.preco_sc,s.ano+'-12')),mx=Math.max(...ps);
+ chart('#c3',{rows:an,tipo:'bar',un:' R$/kg',series:[{n:'Preço ao produtor',c:'var(--s1)',v:ps}],labs:(r,i)=>i==ps.length-1||ps[i]==mx});
+ const ini=1994,fim=Math.max(anosCh.at(-1).ano,D.safras.at(-1).ano),A=[];for(let a=ini;a<=fim;a++)A.push(a);const rA=A.map(a=>({rot:String(a),tick:a%5?'':a,ano:a}));
+ const wet=r=>umido(r.ano);
+ chart('#c4',{rows:rA,tipo:'bar',dec:0,un:' mm',h:210,hi:wet,refl:{n:'média 1991–2020',v:media},series:[{n:'Chuva set–nov (mm)',c:'var(--s1)',v:A.map(a=>anosCh.find(c=>c.ano==a)?.mm??null)}],labs:r=>r.ano==anosCh.at(-1).ano});
+ chart('#c5',{rows:rA,tipo:'line',dec:1,un:' t/ha',h:210,hi:wet,series:[{n:'Produtividade (t/ha)',c:'var(--s1)',v:A.map(a=>{const s=D.safras.find(s=>s.ano==a);return s?s.rend_sc/1000:null})}]});
+ const Y=a=>D.safras.find(s=>s.ano==a)?.rend_sc,w=A.filter(a=>umido(a)&&Y(a)&&Y(a-1)&&Y(a+1));
+ $('#n5').textContent='Nos anos muito chuvosos, a produtividade em relação à média do ano anterior e do seguinte foi: '+w.map(a=>a+': '+pct(Y(a),(Y(a-1)+Y(a+1))/2)).join('; ')+'.';
+ chart('#c6',{rows:an,tipo:'bar',dec:1,un:' mil ha',series:[{n:'Área plantada (mil ha)',c:'var(--s1)',v:D.safras.map(s=>s.area_sc/1000)}],labs:(r,i)=>i==an.length-1});
+ const re=s=>s.preco_sc/IP[s.ano+'-12'],c=corr(D.safras.slice(0,-1).map((s,i)=>[Math.log(re(s)),Math.log(D.safras[i+1].area_sc/s.area_sc)]));
+ $('#n6').textContent='Relação entre o preço de uma safra e a mudança de área na seguinte: correlação de '+f(c)+' (0 = nenhuma, 1 = total).';
+ const sc=MES.map((_,i)=>{const v=D.precos.filter(p=>+p.mes.slice(5)==i+1&&p.parte_sc!=null).map(p=>p.parte_sc);return v.reduce((a,b)=>a+b,0)/v.length*100});
+ chart('#c7',{rows:MES.map(x=>({rot:x,tick:x})),tipo:'bar',dec:0,un:'%',series:[{n:'Parte de SC (%)',c:'var(--s1)',v:sc}],labs:(r,i)=>sc[i]==Math.max(...sc)});
+ const im=D.importacao.filter(x=>x.mes>='2015');
+ chart('#c8',{rows:im.map(x=>({rot:mn(x.mes),tick:x.mes.endsWith('-01')?x.mes.slice(0,4):'',extra:[{v:f(x.argentina_t/1000,1)+' mil t',n:'da Argentina'}]})),tipo:'bar',dec:1,un:' mil t',series:[{n:'Importação (mil t)',c:'var(--s1)',v:im.map(x=>x.total_t/1000)}]});
+}
+iniciar(()=>{graficos();safrasProdutor()});
+
+}},feita={diario:1};
+const abrir=()=>{const q=location.hash.slice(1),id=document.querySelector('.vista[data-v="'+(/^[a-z]+$/.test(q)?q:'vender')+'"]')?q||'vender':'vender';
+ document.querySelectorAll('.vista').forEach(v=>v.hidden=v.dataset.v!==id);document.querySelectorAll('.menu a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(!feita[id]){feita[id]=1;LIGA[id](document.querySelector('[data-v='+id+']'))}else dispatchEvent(new Event('resize'));scrollTo(0,0)};
+addEventListener('hashchange',abrir);abrir();
+// Uma versão nova recarrega a página: devolve o que estava sendo digitado no diário.
+const campos=()=>[...document.querySelectorAll('#dform input,#dform select')];let mexeu=false;document.querySelector('#dform').addEventListener('input',()=>mexeu=true);
+window.claude?.hot?.snapshot?.(()=>mexeu?{d:campos().map(c=>[c.id,c.value])}:{});window.claude?.hot?.ready?.(s=>{for(const[i,v]of s?.d??[]){const c=document.getElementById(i);if(c)c.value=v}});}
+</script>
+</body></html>
